@@ -27,6 +27,9 @@ internal object KeyEventMapper {
     )
     private const val MODIFIER_META_MASK = KeyEvent.META_CTRL_MASK or KeyEvent.META_ALT_MASK
 
+    fun isEnterPress(event: KeyEvent): Boolean =
+        event.action == KeyEvent.ACTION_DOWN && SPECIAL_KEYS[event.keyCode] == TerminalKey.Enter
+
     /** Returns false for keys the terminal does not handle (e.g. Back, volume), leaving them to the system. */
     fun dispatch(event: KeyEvent, input: TerminalInput): Boolean {
         if (event.action != KeyEvent.ACTION_DOWN) return SPECIAL_KEYS.containsKey(event.keyCode)

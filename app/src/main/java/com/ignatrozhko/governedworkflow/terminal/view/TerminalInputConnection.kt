@@ -1,76 +1,57 @@
 package com.ignatrozhko.governedworkflow.terminal.view
 
 import android.view.KeyEvent
-import android.view.View
-import android.view.inputmethod.BaseInputConnection
-import com.ignatrozhko.governedworkflow.terminal.core.ComposingTextTracker
+import android.view.inputmethod.InputConnection
+import android.view.inputmethod.InputConnectionWrapper
 import com.ignatrozhko.governedworkflow.terminal.core.TerminalInput
 import com.ignatrozhko.governedworkflow.terminal.core.TerminalKey
-import com.ignatrozhko.governedworkflow.terminal.core.TextEdit
 
 /**
- * IME bridge in the spirit of Termux: the editable stays (nearly) empty so keyboards never try to
- * autocorrect terminal content; composing text is mirrored eagerly and committed text is sent as typed.
- * Multi-line text, such as a dictated paragraph, goes to [onInsertedText] so it arrives as a paste and a
- * line break inside it does not submit the prompt early.
+ * Wraps the field's own editor connection, so keyboards and dictation apps edit a real editable they can read back,
+ * while [TerminalInputField] forwards each change of its text to the pty once. Only what bypasses the editable is
+ * handled here: key events, the editor action, and deletions reaching before the field into text typed elsewhere.
  */
 internal class TerminalInputConnection(
-    view: View,
+    editorConnection: InputConnection,
+    private val field: TerminalInputField,
     private val input: TerminalInput,
-    private val onInsertedText: (String) -> Unit,
-) : BaseInputConnection(view, true) {
-    private val composing = ComposingTextTracker()
-
-    override fun setComposingText(text: CharSequence, newCursorPosition: Int): Boolean {
-        apply(composing.compose(text.toString()))
-        return super.setComposingText(text, newCursorPosition)
-    }
-
-    override fun commitText(text: CharSequence, newCursorPosition: Int): Boolean {
-        apply(composing.commit(text.toString()))
-        editable?.clear()
-        return true
-    }
-
-    override fun finishComposingText(): Boolean {
-        composing.finish()
-        super.finishComposingText()
-        editable?.clear()
-        return true
-    }
-
-    override fun deleteSurroundingText(beforeLength: Int, afterLength: Int): Boolean {
-        if (composing.hasComposition) {
-            composing.finish()
-            editable?.clear()
-        }
-        repeat(beforeLength) { input.pressKey(TerminalKey.Backspace) }
-        return true
-    }
+) : InputConnectionWrapper(editorConnection, false) {
 
     override fun sendKeyEvent(event: KeyEvent): Boolean {
+        if (event.keyCode == KeyEvent.KEYCODE_DEL && field.charsBeforeEdit > 0) {
+            if (event.action == KeyEvent.ACTION_DOWN) deleteSurroundingTextInCodePoints(1, 0)
+            return true
+        }
+        field.flushPendingText()
         KeyEventMapper.dispatch(event, input)
+        if (KeyEventMapper.isEnterPress(event)) field.clearLine()
         return true
     }
 
     override fun performEditorAction(actionCode: Int): Boolean {
+        field.flushPendingText()
         input.pressKey(TerminalKey.Enter)
+        field.clearLine()
         return true
     }
 
-    private fun apply(edit: TextEdit) {
-        if (edit.isEmpty) return
-        repeat(edit.deleteCount) { input.sendRaw(BACKSPACE) }
-        if (isMultiLine(edit.insert)) onInsertedText(edit.insert) else input.typeText(edit.insert)
+    override fun deleteSurroundingText(beforeLength: Int, afterLength: Int): Boolean {
+        val beyondField = beforeLength - field.charsBeforeEdit
+        super.deleteSurroundingText(beforeLength, afterLength)
+        eraseBeforeField(beyondField)
+        return true
     }
 
-    /** A lone line break is the keyboard's Enter key and must submit; only text spanning lines is pasted. */
-    private fun isMultiLine(text: String): Boolean {
-        val content = text.trim('\n', '\r')
-        return content.isNotEmpty() && text.any { it == '\n' || it == '\r' }
+    override fun deleteSurroundingTextInCodePoints(beforeLength: Int, afterLength: Int): Boolean {
+        val beyondField = beforeLength - field.codePointsBeforeEdit
+        super.deleteSurroundingTextInCodePoints(beforeLength, afterLength)
+        eraseBeforeField(beyondField)
+        return true
     }
 
-    private companion object {
-        const val BACKSPACE = "\u007f"
+    private fun eraseBeforeField(count: Int) {
+        if (count <= 0) return
+        field.flushPendingText()
+        repeat(count) { input.pressKey(TerminalKey.Backspace) }
     }
 }

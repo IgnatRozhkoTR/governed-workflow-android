@@ -132,8 +132,16 @@ class TerminalHostView(
         webView.destroy()
     }
 
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean =
-        (hasFocus() && KeyEventMapper.dispatch(event, input)) || super.dispatchKeyEvent(event)
+    /** For Enter sent past the keyboard, such as the extra keys, so the keyboard's line ends along with the shell's. */
+    fun clearInputLine() {
+        inputField.clearLine()
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (!hasFocus() || !KeyEventMapper.dispatch(event, input)) return super.dispatchKeyEvent(event)
+        if (KeyEventMapper.isEnterPress(event)) inputField.clearLine()
+        return true
+    }
 
     @Suppress("DEPRECATION")
     private fun configureWebView() {

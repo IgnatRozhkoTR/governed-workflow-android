@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ignatrozhko.governedworkflow.R
 import com.ignatrozhko.governedworkflow.terminal.core.TerminalInput
+import com.ignatrozhko.governedworkflow.terminal.core.TerminalKey
 import com.ignatrozhko.governedworkflow.terminal.core.TerminalTarget
 import com.ignatrozhko.governedworkflow.terminal.view.TerminalHostView
 import com.ignatrozhko.governedworkflow.ui.common.FullScreenProgress
@@ -189,7 +190,10 @@ private fun translucentSurface() = MaterialTheme.colorScheme.surfaceVariant.copy
 private fun perform(action: ExtraKeyAction, input: TerminalInput, hostView: TerminalHostView?, viewModel: TerminalViewModel) {
     hostView?.ensureFocus()
     when (action) {
-        is ExtraKeyAction.Key -> input.pressKey(action.key, action.modifiers)
+        is ExtraKeyAction.Key -> {
+            input.pressKey(action.key, action.modifiers)
+            if (action.key == TerminalKey.Enter) hostView?.clearInputLine()
+        }
         is ExtraKeyAction.Text -> input.typeText(action.text)
         is ExtraKeyAction.Raw -> input.sendRaw(action.data)
         is ExtraKeyAction.Sticky -> viewModel.tapSticky(action.key)
