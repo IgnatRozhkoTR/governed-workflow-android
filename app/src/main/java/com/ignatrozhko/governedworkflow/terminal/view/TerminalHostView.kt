@@ -9,6 +9,7 @@ import android.os.Looper
 import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.View
+import android.view.accessibility.AccessibilityNodeProvider
 import android.view.inputmethod.InputMethodManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
@@ -52,7 +53,7 @@ class TerminalHostView(
     @Volatile
     private var palette = palette
     private val mainHandler = Handler(Looper.getMainLooper())
-    private val webView = WebView(context)
+    private val webView = EmulatorWebView(context)
     private val inputField = TerminalInputField(context, input, ::paste)
     private val assetLoader = WebViewAssetLoader.Builder()
         .addPathHandler(ASSETS_PATH, WebViewAssetLoader.AssetsPathHandler(context))
@@ -218,6 +219,15 @@ class TerminalHostView(
     }
 
     private fun quote(text: String): String = Json.encodeToString(String.serializer(), text)
+
+    /**
+     * Chromium reports the page as holding input focus even though this view never takes it. Accessibility services that
+     * look up the focused node then got the page instead of [TerminalInputField], read no text there, and inserted theirs
+     * again. xterm exposes no readable text to them either way, so only the plain, unfocused view is published.
+     */
+    private class EmulatorWebView(context: Context) : WebView(context) {
+        override fun getAccessibilityNodeProvider(): AccessibilityNodeProvider? = null
+    }
 
     private inner class LocalAssetsClient : WebViewClient() {
         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =

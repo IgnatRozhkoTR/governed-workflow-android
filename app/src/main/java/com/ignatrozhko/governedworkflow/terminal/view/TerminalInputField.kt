@@ -49,7 +49,7 @@ internal class TerminalInputField(
         isSaveEnabled = false
         isLongClickable = false
         importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
-        inputType = TERMINAL_INPUT_TYPE
+        inputType = FIELD_INPUT_TYPE
         imeOptions = TERMINAL_IME_OPTIONS
         doAfterTextChanged { send(lineMirror.onTextChanged(it.toString())) }
     }
@@ -120,6 +120,13 @@ internal class TerminalInputField(
          * incognito and dictation apps treat the field as sensitive and stay away.
          */
         const val TERMINAL_INPUT_TYPE = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+
+        /**
+         * A single-line EditText reports line breaks as spaces and cuts its text at 5000 characters, so an app reading
+         * back a dictated paragraph finds something else than it inserted and inserts it again. Keyboards still see
+         * [TERMINAL_INPUT_TYPE], which keeps their Enter key submitting the line.
+         */
+        const val FIELD_INPUT_TYPE = TERMINAL_INPUT_TYPE or InputType.TYPE_TEXT_FLAG_MULTI_LINE
         const val TERMINAL_IME_OPTIONS = EditorInfo.IME_FLAG_NO_FULLSCREEN or
             EditorInfo.IME_FLAG_NO_EXTRACT_UI or
             EditorInfo.IME_ACTION_NONE
