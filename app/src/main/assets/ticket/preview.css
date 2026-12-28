@@ -1,0 +1,19 @@
+html, body { margin: 0; padding: 0; background: transparent; }
+body { padding: 12px 16px 32px; color: var(--text); font: 15px/1.5 sans-serif; overflow-wrap: anywhere; }
+#content > :first-child { margin-top: 0; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 1.2em 0 0.5em; }
+h1 { font-size: 1.45em; }
+h2 { font-size: 1.25em; }
+h3 { font-size: 1.1em; }
+h4, h5, h6 { font-size: 1em; }
+a { color: var(--link); }
+a:not([href]) { color: inherit; }
+ul, ol { padding-left: 1.5em; }
+code, pre { font-family: monospace; font-size: 0.9em; background: var(--code); border-radius: 6px; }
+code { padding: 1px 4px; }
+pre { padding: 10px 12px; white-space: pre-wrap; }
+pre code { padding: 0; font-size: 1em; }
+blockquote { margin: 0 0 1em; padding-left: 12px; border-left: 3px solid var(--line); color: var(--dim); }
+hr { border: 0; border-top: 1px solid var(--line); }
+table { display: block; overflow-x: auto; border-collapse: collapse; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; overflow-wrap: normal; }

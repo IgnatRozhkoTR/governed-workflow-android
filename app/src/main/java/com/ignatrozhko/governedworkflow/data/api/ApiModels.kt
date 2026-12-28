@@ -76,6 +76,8 @@ data class WorkspaceContext(
     @SerialName("ticket_id") val ticketId: String = "",
     @SerialName("ticket_name") val ticketName: String = "",
     @SerialName("context") val description: String = "",
+    val notes: String? = null,
+    val link: String = "",
 )
 
 @Serializable

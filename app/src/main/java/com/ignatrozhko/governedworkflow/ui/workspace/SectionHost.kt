@@ -7,7 +7,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.ignatrozhko.governedworkflow.data.api.WorkspaceRef
 import com.ignatrozhko.governedworkflow.data.api.WorkspaceState
 import com.ignatrozhko.governedworkflow.ui.common.LoadStateContent
 import com.ignatrozhko.governedworkflow.ui.common.LocalAppContainer
@@ -58,7 +57,7 @@ fun SectionHost(
         WorkspaceSection.Comments -> CommentsHubSection(state, viewModel::resolveComment, navigation::jumpTo, modifier)
         WorkspaceSection.Phase -> PhaseSection(state, phaseNames, isBusy, viewModel::setPhase, modifier)
         WorkspaceSection.Criteria, WorkspaceSection.Reflection, WorkspaceSection.Scratchpads, WorkspaceSection.Settings ->
-            DataSectionHost(section, state, viewModel.workspace, navigation, snackbarHostState, modifier)
+            DataSectionHost(section, state, viewModel, navigation, snackbarHostState, modifier)
     }
 }
 
@@ -66,11 +65,12 @@ fun SectionHost(
 private fun DataSectionHost(
     section: WorkspaceSection,
     state: WorkspaceState,
-    workspace: WorkspaceRef,
+    workspaceViewModel: WorkspaceViewModel,
     navigation: SectionNavigation,
     snackbarHostState: SnackbarHostState,
     modifier: Modifier,
 ) {
+    val workspace = workspaceViewModel.workspace
     val container = LocalAppContainer.current
     val connectionManager = container.connectionManager
     val store = container.workspaceStateStore
@@ -94,7 +94,7 @@ private fun DataSectionHost(
         else -> {
             val sectionViewModel = viewModel(key = section.name) { SettingsViewModel(workspace, connectionManager, store) }
             DataSection(sectionViewModel, navigation, snackbarHostState, modifier) { data, isBusy ->
-                SettingsSection(state, data, sectionViewModel, isBusy)
+                SettingsSection(state, data, sectionViewModel, isBusy, onTaskSaved = workspaceViewModel::refreshContext)
             }
         }
     }

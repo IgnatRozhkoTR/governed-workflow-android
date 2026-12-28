@@ -4,12 +4,8 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
 import android.webkit.JavascriptInterface
-import android.webkit.WebResourceRequest
-import android.webkit.WebResourceResponse
 import android.webkit.WebView
-import android.webkit.WebViewClient
 import androidx.webkit.WebViewAssetLoader
-import java.io.ByteArrayInputStream
 
 /** Outcome of rendering one mermaid diagram; sizes are CSS pixels, which equal dp at the page's 1:1 scale. */
 sealed interface DiagramRender {
@@ -76,7 +72,7 @@ class DiagramWebView(
             displayZoomControls = false
             useWideViewPort = mode.isZoomable
         }
-        webViewClient = BundledAssetsOnlyClient()
+        webViewClient = BundledAssetsOnlyClient(assetLoader)
         addJavascriptInterface(Bridge(), BRIDGE_NAME)
         loadUrl("$PAGE_URL?mode=${mode.query}")
     }
@@ -85,15 +81,6 @@ class DiagramWebView(
     fun showLaneTitleAt(xPx: Float, yPx: Float) {
         val density = resources.displayMetrics.density
         evaluateJavascript("gwShowTitleAt(${xPx / density}, ${yPx / density})", null)
-    }
-
-    private inner class BundledAssetsOnlyClient : WebViewClient() {
-        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse =
-            assetLoader.shouldInterceptRequest(request.url) ?: refused()
-
-        override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean = true
-
-        private fun refused() = WebResourceResponse("text/plain", "utf-8", FORBIDDEN, "Forbidden", emptyMap(), ByteArrayInputStream(ByteArray(0)))
     }
 
     /** Called by diagram.js on the JavaBridge thread; results hop to the main thread. */
@@ -121,6 +108,5 @@ class DiagramWebView(
         const val RESOURCES_PATH = "/res/"
         const val PAGE_URL = "https://${WebViewAssetLoader.DEFAULT_DOMAIN}/assets/mermaid/diagram.html"
         const val FULL_TEXT_ZOOM = 100
-        const val FORBIDDEN = 403
     }
 }

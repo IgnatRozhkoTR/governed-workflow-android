@@ -62,6 +62,10 @@ class WorkspaceViewModel(
             .first { it is LoadState.Loaded || it is LoadState.Failed }
             .let { (it as? LoadState.Loaded)?.data }
 
+    fun refreshContext() {
+        viewModelScope.launch { loadOrNull { it.getContext(workspace) }?.let { _context.value = it } }
+    }
+
     fun refreshVerification() {
         viewModelScope.launch { _verification.value = loadOrNull { it.getVerificationRun(workspace) } }
     }

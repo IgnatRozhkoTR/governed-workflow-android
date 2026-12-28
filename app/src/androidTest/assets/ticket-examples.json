@@ -1,0 +1,38 @@
+[
+ {
+  "input": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<issue id=\"SHOP-42\">\n  <summary>Show the discount in the cart &amp; checkout</summary>\n  <dueDate>2026-01-15</dueDate>\n  <labels><label>cart</label><label>pricing</label></labels>\n  <description><![CDATA[\n    Customers **cannot** see the discount.\n\n    - Open the cart\n    - Apply `SAVE10`\n  ]]></description>\n  <customFields>\n    <field name=\"Priority\"><value>High</value></field>\n    <field name=\"Team\"><value>web_core</value></field>\n  </customFields>\n  <comments>\n    <comment author=\"sam\">Keep it short.</comment>\n    <comment author=\"kim\"><![CDATA[<p>See <a href=\"https://shop.example/spec\">the <b>spec</b></a></p><ul><li>One</li><li>Two</li></ul>]]></comment>\n  </comments>\n  <resolution/>\n</issue>",
+  "markdown": "# Issue\n\n**Id:** SHOP-42  \n**Summary:** Show the discount in the cart & checkout  \n**Due date:** 2026-01-15  \n**Resolution:** —\n\n## Labels\n\n- cart\n- pricing\n\n## Description\n\nCustomers **cannot** see the discount.\n\n- Open the cart\n- Apply `SAVE10`\n\n## Custom fields\n\n1. **Name:** Priority · **Value:** High\n2. **Name:** Team · **Value:** web_core\n\n## Comments\n\n1. **Author:** sam\n\n   Keep it short.\n2. **Author:** kim\n\n   See [the **spec**](https://shop.example/spec)\n\n   - One\n   - Two",
+  "format": "xml",
+  "notice": null
+ },
+ {
+  "input": "<note><body>Line one\nline two with <b>bold</b> and <ref id=\"4\">order</ref>.</body></note>",
+  "markdown": "# Note\n\n## Body\n\nLine one\nline two with **bold** and *Ref:* order (Id: 4).",
+  "format": "xml",
+  "notice": null
+ },
+ {
+  "input": "<issue><summary>Cart</sumary></issue>",
+  "markdown": "```xml\n<issue><summary>Cart</sumary></issue>\n```",
+  "format": "xml",
+  "notice": "malformed"
+ },
+ {
+  "input": "<!DOCTYPE r [<!ENTITY a \"ha\"><!ENTITY b \"&a;&a;\">]><r>&b;</r>",
+  "markdown": "```xml\n<!DOCTYPE r [<!ENTITY a \"ha\"><!ENTITY b \"&a;&a;\">]><r>&b;</r>\n```",
+  "format": "xml",
+  "notice": "entities"
+ },
+ {
+  "input": "<issue><summary onclick=\"alert(0)\">&lt;img src=x onerror=alert(1)&gt;</summary><description><![CDATA[<script>alert(2)</script>\n<a href=\"javascript:alert(3)\">click</a> [md](javascript:alert(4)) <svg onload=alert(5)>]]></description></issue>",
+  "markdown": "# Issue\n\n## Summary\n\n**Onclick:** alert(0)\n\n*Image:* image (x)\n\n## Description\n\n&lt;script>alert(2)&lt;/script>\nclick (javascript:alert(3)) [md](javascript:alert(4)) &lt;svg onload=alert(5)>",
+  "format": "xml",
+  "notice": null
+ },
+ {
+  "input": "Fix the cart total\nIt shows List<String> instead of <b>9</b>\n\n<!-- note -->\n1. open <cart>\n2. run `<b>x</b>`",
+  "markdown": "Fix the cart total\nIt shows List&lt;String> instead of **9**\n\n&lt;!-- note -->\n1. open &lt;cart>\n2. run `<b>x</b>`",
+  "format": "markdown",
+  "notice": null
+ }
+]

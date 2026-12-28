@@ -1,4 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Governed Workflow</string>
+
+    <string name="task_group">Task</string>
+    <string name="task_ticket">Ticket</string>
+    <string name="task_notes">Notes</string>
+    <string name="task_link">Link</string>
+    <string name="task_preview">Preview %1$s</string>
+    <string name="task_open_link">Open link</string>
+    <string name="task_save">Save task</string>
+    <string name="task_saved">Task saved</string>
+    <string name="task_panel_outdated">Update the admin panel to add notes and a link.</string>
+    <string name="task_link_invalid">Enter a full link that starts with http:// or https://</string>
+    <string name="task_link_too_long">The link must be at most 2048 characters</string>
+    <string name="link_no_app">No app can open this link</string>
+
+    <string name="preview_close">Close preview</string>
+    <string name="preview_empty">Nothing to preview yet.</string>
+    <string name="preview_malformed">This looks like XML but isn\'t well-formed, so the original text is shown.</string>
+    <string name="preview_entities">This XML has an inline DTD, which isn\'t expanded for safety, so the original text is shown.</string>
+    <string name="preview_too_deep">This XML is nested too deeply to convert, so the original text is shown.</string>
+    <string name="preview_failed">The preview could not be rendered.</string>
 </resources>
